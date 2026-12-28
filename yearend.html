@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연말정산 환급액 계산기</title>
+<meta name="description" content="2026년 급여와 공제를 넣으면 2027년 초에 돌려받거나 더 낼 연말정산 금액을 보여 줍니다.">
+<meta property="og:title" content="연말정산 환급액 계산기">
+<meta property="og:description" content="2026년 급여와 공제를 넣으면 2027년 초에 돌려받거나 더 낼 연말정산 금액을 보여 줍니다.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;padding:20px 16px 48px;color:#1b211d;background:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+.pg{max-width:640px;margin:0 auto}
+.pg>a,.pg nav a{color:#14532d}
+h1{font-size:27px;line-height:1.35;margin:18px 0 8px}
+.pg>p{font-size:18px;line-height:1.6;margin:0 0 20px}
+nav{margin-top:36px;border-top:1px solid #d5dfd8;padding-top:8px;font-size:18px}
+nav a{display:block;padding:13px 0}
+.ls{list-style:none;margin:0;padding:0}
+.ls a{display:block;border:2px solid #d5dfd8;border-radius:10px;padding:16px;margin:0 0 12px;text-decoration:none;color:#1b211d;font-size:17px;line-height:1.5}
+.ls a:hover,.ls a:focus-visible{border-color:#14532d}
+.ls b{display:block;font-size:20px;color:#14532d}
+</style>
+</head>
+<body><main class="pg">
+<a href="https://calc5060.wordpress.com/">5060 생활 계산기</a>
+<h1>연말정산 환급액 계산기</h1>
+<p>2026년 급여와 공제를 넣으면 2027년 초에 돌려받거나 더 낼 연말정산 금액을 보여 줍니다. 적은 숫자는 저장하지 않습니다.</p>
+<!-- 연말정산 계산기 2026년 귀속 (build_yearend.py 로 생성, 직접 고치지 말 것) -->
+<div class="cx" id="cx-yearend">
+<style>
+.cx{--b:#14532d;--l:#f0f7f2;--g:#d5dfd8;max-width:640px;margin:0 auto;font-size:18px;line-height:1.6;color:#1b1f1c;word-break:keep-all}
+.cx *{box-sizing:border-box}
+.cx fieldset{border:0;padding:0;margin:0 0 24px}
+.cx legend,.cx .cx-lb{display:block;font-weight:700;font-size:19px;margin:0 0 8px;padding:0}
+.cx .cx-op{display:grid;gap:8px}
+.cx .cx-op label{display:flex;gap:10px;align-items:center;min-height:52px;padding:10px 14px;border:2px solid var(--g);border-radius:10px;cursor:pointer;background:#fff}
+.cx .cx-op label:has(input:checked){border-color:var(--b);background:var(--l)}
+.cx input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--b);margin:0}
+.cx .cx-in{display:flex;align-items:center;gap:8px;margin:0 0 20px}
+.cx .cx-in input{width:100%;min-width:0;height:54px;font-size:22px;text-align:right;padding:0 14px;border:2px solid var(--g);border-radius:10px;background:#fff;color:inherit}
+.cx select{width:100%;height:54px;font-size:17px;border:2px solid var(--g);border-radius:10px;background:#fff;color:inherit;padding:0 10px;margin:0 0 12px}
+.cx .cx-in span{flex:none}
+.cx :is(input,select,button,summary):focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.cx small{display:block;font-size:16px;color:#4b554e;margin:-2px 0 8px;font-weight:400}
+.cx details{border:2px solid var(--g);border-radius:10px;padding:12px 14px;margin:0 0 24px}
+.cx summary{cursor:pointer;font-weight:700}
+.cx details[open] summary{margin-bottom:14px}
+.cx .cx-go{width:100%;min-height:60px;font-size:21px;font-weight:700;border:0;border-radius:10px;background:var(--b);color:#fff;cursor:pointer}
+.cx .cx-res{margin-top:24px;padding:22px 18px;border-radius:12px;background:var(--l);border:2px solid var(--b)}
+.cx .cx-res p{margin:0 0 10px}
+.cx .cx-big{font-size:34px;font-weight:800;line-height:1.3;color:var(--b)}
+.cx .cx-sh{width:100%;min-height:52px;font-size:18px;font-weight:700;border:2px solid var(--b);border-radius:10px;background:#fff;color:var(--b);cursor:pointer;margin-top:8px}
+.cx h3{font-size:20px;margin:28px 0 12px}
+.cx .cx-ck{display:flex;gap:10px;align-items:center;min-height:48px;margin:0 0 12px;cursor:pointer}
+.cx .cx-ck input{width:24px;height:24px;flex:none;accent-color:var(--b)}
+.cx .cx-tb{width:100%;border-collapse:collapse;font-size:17px;margin:6px 0 12px}
+.cx .cx-tb td{padding:8px 0;border:0;border-bottom:1px solid var(--g);background:none}
+.cx .cx-tb td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<form novalidate>
+<label class="cx-lb" for="ye-G">2026년 1년 급여</label><small>세금 떼기 전 금액. 식대 등 비과세는 뺍니다.</small><div class="cx-in"><input id="ye-G" name="G" inputmode="decimal" autocomplete="off" placeholder="예: 4000"><span>만 원</span></div>
+<label class="cx-lb" for="ye-W">1년 동안 뗀 소득세</label><small>급여명세서의 소득세를 더한 금액. 지방소득세는 뺍니다. 모르면 비워 두세요.</small><div class="cx-in"><input id="ye-W" name="W" inputmode="decimal" autocomplete="off" placeholder="예: 120"><span>만 원</span></div>
+<label class="cx-ck"><input type="checkbox" name="np" checked><span>국민연금을 내고 있습니다 (60세 이상이면 대부분 해제)</span></label>
+<details><summary>가족 공제</summary>
+<label class="cx-lb" for="ye-dep">공제받는 가족 수 (나는 빼고)</label><small>배우자, 60세 이상 부모님, 20세 이하 자녀 등. 1년 소득금액이 100만 원 이하여야 합니다. 근로소득만 있으면 급여 500만 원까지 됩니다.</small><div class="cx-in"><input id="ye-dep" name="dep" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>명</span></div>
+<label class="cx-lb" for="ye-old">그중 70세 이상</label><div class="cx-in"><input id="ye-old" name="old" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>명</span></div>
+<label class="cx-lb" for="ye-dis">나를 포함해 장애인</label><div class="cx-in"><input id="ye-dis" name="dis" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>명</span></div>
+<label class="cx-lb" for="ye-kid">그중 20세 이하 자녀</label><small>카드 공제 한도가 늘어납니다.</small><div class="cx-in"><input id="ye-kid" name="kid" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>명</span></div>
+<label class="cx-lb" for="ye-kc">그중 2006~2016년생 자녀</label><small>자녀세액공제 대상입니다. 2017년생부터는 빠집니다.</small><div class="cx-in"><input id="ye-kc" name="kc" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>명</span></div>
+</details>
+<details><summary>카드·현금영수증</summary>
+<label class="cx-lb" for="ye-cr">신용카드</label><div class="cx-in"><input id="ye-cr" name="cr" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+<label class="cx-lb" for="ye-ck">체크카드·현금영수증</label><div class="cx-in"><input id="ye-ck" name="ck" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+<label class="cx-lb" for="ye-tr">전통시장·대중교통</label><small>위 금액과 겹치지 않게 나눠 적으세요.</small><div class="cx-in"><input id="ye-tr" name="tr" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+</details>
+<details><summary>의료비·보험료·교육비</summary>
+<label class="cx-lb" for="ye-m1">의료비: 나, 65세 이상, 장애인, 6세 이하</label><small>실손보험으로 돌려받은 돈은 뺍니다.</small><div class="cx-in"><input id="ye-m1" name="m1" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+<label class="cx-lb" for="ye-m2">의료비: 그 밖의 가족</label><div class="cx-in"><input id="ye-m2" name="m2" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+<label class="cx-lb" for="ye-ins">보장성 보험료</label><small>자동차보험, 실손보험, 암보험 등</small><div class="cx-in"><input id="ye-ins" name="ins" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+<label class="cx-lb" for="ye-edu">교육비</label><small>초·중·고 1명당 300만 원, 대학생 1명당 900만 원까지만 적으세요.</small><div class="cx-in"><input id="ye-edu" name="edu" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+</details>
+<details><summary>연금저축·월세·기부금</summary>
+<label class="cx-lb" for="ye-ps">연금저축</label><div class="cx-in"><input id="ye-ps" name="ps" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+<label class="cx-lb" for="ye-irp">퇴직연금(IRP)에 내가 넣은 돈</label><div class="cx-in"><input id="ye-irp" name="irp" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+<label class="cx-lb" for="ye-rent">월세 1년치</label><small>무주택 등 공제 요건을 갖춘 경우만 적으세요.</small><div class="cx-in"><input id="ye-rent" name="rent" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+<label class="cx-lb" for="ye-hom">고향사랑기부금</label><div class="cx-in"><input id="ye-hom" name="hom" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+<label class="cx-lb" for="ye-don">그 밖의 기부금</label><div class="cx-in"><input id="ye-don" name="don" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+</details>
+<details><summary>그 밖의 공제</summary>
+<label class="cx-lb" for="ye-oth">주택청약·주택자금 소득공제액</label><small>낸 돈이 아니라 공제되는 금액을 적으세요.</small><div class="cx-in"><input id="ye-oth" name="oth" inputmode="decimal" autocomplete="off" placeholder="없으면 0"><span>만 원</span></div>
+<label class="cx-ck"><input type="checkbox" name="wed"><span>2026년에 혼인신고를 했습니다</span></label>
+</details>
+<button class="cx-go" type="submit">환급액 보기</button>
+</form>
+<div class="cx-res" role="status" aria-live="polite" tabindex="-1" hidden></div>
+<script>
+(function(){
+// 단위: 만 원
+function step(x,t){for(var i=0;i<t.length;i++)if(x<=t[i][0])return t[i][1]+(x-t[i][2])*t[i][3]}
+var I=Infinity,min=Math.min,max=Math.max;
+function calc(o){
+  var G=o.G,m=G/12,low=G<=7000;
+  var ded=min(2000,step(G,[[500,0,0,.7],[1500,350,500,.4],[4500,750,1500,.15],[10000,1200,4500,.05],[I,1475,10000,.02]]));
+  var person=150*(1+o.dep)+100*o.old+200*o.dis;
+  var pen=o.np?.0475*6*(min(m,637)+min(m,659)):0;
+  var health=G*(.03595*1.1314+.009);
+  // 카드: 급여 25%를 신용 → 체크 → 전통시장·교통 순서로 채움
+  var th=G*.25,a=max(0,o.cr-th);th=max(0,th-o.cr);
+  var b=max(0,o.ck-th);th=max(0,th-o.ck);
+  var c=max(0,o.tr-th)*.4,raw=a*.15+b*.3+c;
+  var base=(low?300:250)+min(o.kid,2)*(low?50:25);
+  var card=min(raw,base)+min(max(0,raw-base),c,low?300:200);
+  function tax(special){
+    var x=max(0,G-ded-person-pen-card-(special?health+o.oth:0));
+    var t=step(x,[[1400,0,0,.06],[5000,84,1400,.15],[8800,624,5000,.24],[15000,1536,8800,.35],[30000,3706,15000,.38],[50000,9406,30000,.4],[100000,17406,50000,.42],[I,38406,100000,.45]]);
+    var lim=G<=3300?74:G<=7000?max(66,74-(G-3300)*.008):G<=12000?max(50,66-(G-7000)*.5):max(20,50-(G-12000)*.5);
+    var work=min(t<=130?t*.55:71.5+(t-130)*.3,lim);
+    var kid=o.kc<=0?0:o.kc===1?25:55+(o.kc-2)*40;
+    var ps=min(min(o.ps,600)+o.irp,900)*(G<=5500?.15:.12);
+    var hom=min(o.hom,10)*100/110+min(max(0,o.hom-10),10)*.4+min(max(0,o.hom-20),1980)*.15;
+    var s=0;
+    if(special){
+      var g3=G*.03,med=o.m2>=g3?min(o.m2-g3,700)+o.m1:max(0,o.m1+o.m2-g3);
+      s=med*.15+min(o.ins,100)*.12+o.edu*.15+min(o.don,1000)*.15+max(0,o.don-1000)*.3;
+      if(G<=8000)s+=min(o.rent,1000)*(G<=5500?.17:.15);
+    }else s=13;
+    var cr=work+kid+ps+hom+s+(o.wed?50:0);
+    return {base:x,gross:t,credit:min(t,cr),fin:max(0,t-cr)};
+  }
+  var A=tax(true),B=tax(false),r=B.fin<A.fin?B:A;
+  r.std=r===B;r.card=card;r.diff=(o.W-r.fin)*1.1;
+  return r;
+}
+var root=document.getElementById('cx-yearend');root.cxCalc=calc;
+var f=root.querySelector('form'),out=root.querySelector('.cx-res');
+var K=['G','W','dep','old','dis','kid','kc','cr','ck','tr','m1','m2','ins','edu','ps','irp','rent','hom','don','oth'];
+function w(x){return (Math.round(x*10)/10).toLocaleString('ko-KR')+'만 원'}
+f.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var o={np:f.elements.np.checked,wed:f.elements.wed.checked},x;
+  K.forEach(function(k){o[k]=Number(f.elements[k].value.replace(/[^0-9.]/g,''))||0});
+  var known=f.elements.W.value.trim()!=='',r=calc(o);
+  if(!o.G)x='<p><b>1년 급여를 적어 주세요.</b></p>';
+  else if(o.G>=1000000)x='<p><b>금액을 만 원 단위로 적어 주세요.</b></p><p>4천만 원이면 4000이라고 적으면 됩니다.</p>';
+  else if(max(o.kc,o.kid,o.old)>o.dep||o.dis>o.dep+1)x='<p><b>가족 수를 확인해 주세요.</b></p><p>70세 이상, 자녀 수는 공제받는 가족 수보다 많을 수 없습니다.</p>';
+  else{
+    if(!known)x='<p>1년 소득세 예상</p><p class="cx-big">약 '+w(r.fin)+'</p><p>1년 동안 뗀 소득세가 이보다 많으면 돌려받고, 적으면 더 냅니다.</p>';
+    else if(Math.abs(r.diff)<.1)x='<p class="cx-big">거의 차이 없음</p><p>돌려받거나 더 낼 돈이 거의 없습니다.</p>';
+    else x='<p>'+(r.diff>0?'돌려받을 돈':'더 낼 돈')+' (지방소득세 포함)</p><p class="cx-big">약 '+w(Math.abs(r.diff))+'</p>';
+    x+='<table class="cx-tb"><tr><td>카드 소득공제</td><td>'+w(r.card)+'</td></tr><tr><td>세금 계산 기준 금액</td><td>'+w(r.base)+'</td></tr><tr><td>공제 전 세금</td><td>'+w(r.gross)+'</td></tr><tr><td>세액공제</td><td>-'+w(r.credit)+'</td></tr><tr><td>최종 소득세</td><td>'+w(r.fin)+'</td></tr></table>';
+    if(r.std)x+='<p>항목별 공제보다 표준세액공제 13만 원이 유리해 그것으로 계산했습니다.</p>';
+    if(r.fin===0)x+='<p>낼 소득세가 0원이라 공제를 더 넣어도 환급은 늘지 않습니다.</p>';
+  }
+  x+='<small>예상 금액입니다. 4대 보험료는 2026년 요율로 추정했습니다. 중소기업 취업자 감면, 출산 공제 등은 빠져 있어 실제와 다를 수 있습니다. 정확한 금액은 회사와 홈택스에서 확인하세요.</small>';
+  out.innerHTML=x+'<button type="button" class="cx-sh">가족에게 계산기 보내기</button>';
+  out.hidden=false;out.focus({preventScroll:true});out.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+  out.querySelector('.cx-sh').addEventListener('click',function(){
+    var b=this,u=location.href.split('#')[0];
+    if(navigator.share)navigator.share({title:'연말정산 계산기',url:u}).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent='주소를 복사했습니다. 카톡에 붙여넣으세요.'});
+  });
+});
+})();
+</script>
+</div>
+<nav aria-label="다른 계산기"><a href="cartax.html">2027년 자동차세 연납 계산기</a><a href="eitc.html">근로장려금 계산기</a><a href="pension.html">국민연금 수령 시기 계산기</a><a href="severance.html">퇴직금 계산기</a><a href="https://calc5060.wordpress.com/">설명 글 보기</a></nav>
+</main></body>
+</html>

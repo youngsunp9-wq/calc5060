@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>국민연금 수령 시기 계산기</title>
+<meta name="description" content="태어난 해와 예상 연금을 넣으면 받기 시작하는 나이별 한 달 금액과 총액을 비교해 줍니다.">
+<meta property="og:title" content="국민연금 수령 시기 계산기">
+<meta property="og:description" content="태어난 해와 예상 연금을 넣으면 받기 시작하는 나이별 한 달 금액과 총액을 비교해 줍니다.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;padding:20px 16px 48px;color:#1b211d;background:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+.pg{max-width:640px;margin:0 auto}
+.pg>a,.pg nav a{color:#14532d}
+h1{font-size:27px;line-height:1.35;margin:18px 0 8px}
+.pg>p{font-size:18px;line-height:1.6;margin:0 0 20px}
+nav{margin-top:36px;border-top:1px solid #d5dfd8;padding-top:8px;font-size:18px}
+nav a{display:block;padding:13px 0}
+.ls{list-style:none;margin:0;padding:0}
+.ls a{display:block;border:2px solid #d5dfd8;border-radius:10px;padding:16px;margin:0 0 12px;text-decoration:none;color:#1b211d;font-size:17px;line-height:1.5}
+.ls a:hover,.ls a:focus-visible{border-color:#14532d}
+.ls b{display:block;font-size:20px;color:#14532d}
+</style>
+</head>
+<body><main class="pg">
+<a href="https://calc5060.wordpress.com/">5060 생활 계산기</a>
+<h1>국민연금 수령 시기 계산기</h1>
+<p>태어난 해와 예상 연금을 넣으면 받기 시작하는 나이별 한 달 금액과 총액을 비교해 줍니다. 적은 숫자는 저장하지 않습니다.</p>
+<!-- 국민연금 수령 시기 계산기 (build_pension.py 로 생성, 직접 고치지 말 것) -->
+<div class="cx" id="cx-pension">
+<style>
+.cx{--b:#14532d;--l:#f0f7f2;--g:#d5dfd8;max-width:640px;margin:0 auto;font-size:18px;line-height:1.6;color:#1b1f1c;word-break:keep-all}
+.cx *{box-sizing:border-box}
+.cx fieldset{border:0;padding:0;margin:0 0 24px}
+.cx legend,.cx .cx-lb{display:block;font-weight:700;font-size:19px;margin:0 0 8px;padding:0}
+.cx .cx-op{display:grid;gap:8px}
+.cx .cx-op label{display:flex;gap:10px;align-items:center;min-height:52px;padding:10px 14px;border:2px solid var(--g);border-radius:10px;cursor:pointer;background:#fff}
+.cx .cx-op label:has(input:checked){border-color:var(--b);background:var(--l)}
+.cx input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--b);margin:0}
+.cx .cx-in{display:flex;align-items:center;gap:8px;margin:0 0 20px}
+.cx .cx-in input{width:100%;min-width:0;height:54px;font-size:22px;text-align:right;padding:0 14px;border:2px solid var(--g);border-radius:10px;background:#fff;color:inherit}
+.cx select{width:100%;height:54px;font-size:17px;border:2px solid var(--g);border-radius:10px;background:#fff;color:inherit;padding:0 10px;margin:0 0 12px}
+.cx .cx-in span{flex:none}
+.cx :is(input,select,button,summary):focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.cx small{display:block;font-size:16px;color:#4b554e;margin:-2px 0 8px;font-weight:400}
+.cx details{border:2px solid var(--g);border-radius:10px;padding:12px 14px;margin:0 0 24px}
+.cx summary{cursor:pointer;font-weight:700}
+.cx details[open] summary{margin-bottom:14px}
+.cx .cx-go{width:100%;min-height:60px;font-size:21px;font-weight:700;border:0;border-radius:10px;background:var(--b);color:#fff;cursor:pointer}
+.cx .cx-res{margin-top:24px;padding:22px 18px;border-radius:12px;background:var(--l);border:2px solid var(--b)}
+.cx .cx-res p{margin:0 0 10px}
+.cx .cx-big{font-size:34px;font-weight:800;line-height:1.3;color:var(--b)}
+.cx .cx-sh{width:100%;min-height:52px;font-size:18px;font-weight:700;border:2px solid var(--b);border-radius:10px;background:#fff;color:var(--b);cursor:pointer;margin-top:8px}
+.cx h3{font-size:20px;margin:28px 0 12px}
+.cx .cx-ck{display:flex;gap:10px;align-items:center;min-height:48px;margin:0 0 12px;cursor:pointer}
+.cx .cx-ck input{width:24px;height:24px;flex:none;accent-color:var(--b)}
+.cx .cx-tb{width:100%;border-collapse:collapse;font-size:17px;margin:6px 0 12px}
+.cx .cx-tb td{padding:8px 0;border:0;border-bottom:1px solid var(--g);background:none}
+.cx .cx-tb td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cx .cx-tb th{text-align:right;font-weight:700;padding:8px 0;border:0;border-bottom:2px solid var(--b);background:none}
+.cx .cx-tb th:first-child{text-align:left}
+.cx .cx-tb td:nth-child(2){text-align:right;white-space:nowrap}
+.cx .cx-tb tr.on td{font-weight:800;color:var(--b)}
+</style>
+<form novalidate>
+<label class="cx-lb" for="np-y">태어난 해</label>
+<div class="cx-in"><input id="np-y" name="y" inputmode="numeric" autocomplete="off" placeholder="예: 1964"><span>년</span></div>
+<label class="cx-lb" for="np-p">제때 받을 때 한 달 예상 연금</label>
+<small>국민연금공단 '내 곁에 국민연금' 앱이나 1355에서 알 수 있습니다.</small>
+<div class="cx-in"><input id="np-p" name="p" inputmode="decimal" autocomplete="off" placeholder="예: 100"><span>만 원</span></div>
+<label class="cx-lb" for="np-to">몇 살까지 받는다고 볼까요?</label>
+<select id="np-to" name="to"><option value="75">75세까지</option><option value="80">80세까지</option><option value="85" selected>85세까지</option><option value="90">90세까지</option><option value="95">95세까지</option><option value="100">100세까지</option></select>
+<button class="cx-go" type="submit">언제 받을지 비교하기</button>
+</form>
+<div class="cx-res" role="status" aria-live="polite" tabindex="-1" hidden></div>
+<script>
+(function(){
+function start(y){return y<=1952?60:y<=1956?61:y<=1960?62:y<=1964?63:y<=1968?64:65}
+// p: 제 나이에 받을 월 금액(만 원), to: 몇 살까지, now: 올해
+function calc(y,p,to,now){
+  var n=start(y),rows=[];
+  for(var k=-5;k<=5;k++){
+    var a=n+k,m=p*(k<0?1+.06*k:1+.072*k);
+    if(y+a>=now)rows.push({k:k,a:a,m:m,t:m*12*Math.max(0,to-a)});
+  }
+  var b=rows.length?rows.reduce(function(x,r){return r.t>x.t+1e-6?r:x}):null;
+  return {n:n,rows:rows,best:b};
+}
+// 제때 받는 것과 총액이 같아지는 나이
+function even(n,k){return n+(k<0?(1+.06*k)/.06:(1+.072*k)/.072)}
+var root=document.getElementById('cx-pension');root.cxCalc=calc;root.cxEven=even;
+var f=root.querySelector('form'),out=root.querySelector('.cx-res');
+function v(k){return Number(f.elements[k].value.replace(/[^0-9.]/g,''))||0}
+function m1(x){return (Math.round(x*10)/10).toLocaleString('ko-KR')+'만 원'}
+function big(x){x=Math.round(x);var e=Math.floor(x/10000),r=x%10000;return (e?e+'억 ':'')+(r||!e?r.toLocaleString('ko-KR')+'만':'').trim()+' 원'}
+function age(x){var y=Math.floor(x+1e-9),m=Math.round((x-y)*12);if(m===12){y++;m=0}return y+'세'+(m?' '+m+'개월':'')}
+f.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var y=v('y'),p=v('p'),to=v('to'),now=new Date().getFullYear(),x='',r;
+  if(y<1940||y>now-18||y%1)x='<p><b>태어난 해를 네 자리로 적어 주세요.</b></p><p>예: 1964</p>';
+  else if(!p||p>1000)x='<p><b>예상 연금을 만 원 단위로 적어 주세요.</b></p><p>한 달 100만 원이면 100이라고 적으면 됩니다.</p>';
+  else if(!(r=calc(y,p,to,now)).rows.length)x='<p><b>수령 시기를 고를 수 있는 나이가 지났습니다.</b></p><p>'+y+'년생은 '+r.n+'세부터 받고, 늦춰도 '+(r.n+5)+'세까지입니다. 아직 신청하지 않았다면 국민연금공단 1355에 바로 물어보세요.</p>';
+  else{
+    var b=r.best;
+    x='<p>'+y+'년생이 제때 받는 나이는 <b>'+r.n+'세</b></p><p>'+to+'세까지 받는다면 총액이 가장 큰 시작 나이</p><p class="cx-big">'+b.a+'세</p><p>한 달 '+m1(b.m)+', 모두 '+big(b.t)+'</p>';
+    x+='<table class="cx-tb"><thead><tr><th>시작 나이</th><th>한 달</th><th>'+to+'세까지</th></tr></thead><tbody>';
+    r.rows.forEach(function(q){x+='<tr'+(q===b?' class="on"':'')+'><td>'+q.a+'세'+(q.k===0?' (제때)':'')+'</td><td>'+m1(q.m)+'</td><td>'+big(q.t)+'</td></tr>'});
+    x+='</tbody></table>';
+    var e=r.rows[0],l=r.rows[r.rows.length-1];
+    if(e.k<0)x+='<p><b>'+e.a+'세에 일찍 받으면</b> '+age(even(r.n,e.k))+'까지는 제때 받는 것보다 총액이 많고, 그 뒤로는 적어집니다.</p>';
+    if(l.k>0)x+='<p><b>'+l.a+'세로 늦추면</b> '+age(even(r.n,l.k))+'부터 제때 받는 것보다 총액이 많아집니다.</p>';
+    if(r.rows[0].k>0)x+='<p>제때 받는 나이가 지나서, 이미 연금을 받고 있다면 이 표와 다를 수 있습니다.</p>';
+  }
+  x+='<small>지금 돈 가치로 계산한 예상 금액입니다. 총액만 비교했으니 건강, 생활비, 다른 소득도 함께 생각하세요. 일찍 받으려면 가입 기간 10년 이상과 소득 조건을 채워야 합니다. 일하면서 받으면 소득에 따라 연금이 깎일 수 있는데, 이 부분과 세금, 건강보험료, 기초연금 영향은 넣지 않았습니다. 정확한 상담은 국민연금공단 1355입니다.</small>';
+  out.innerHTML=x+'<button type="button" class="cx-sh">가족에게 계산기 보내기</button>';
+  out.hidden=false;out.focus({preventScroll:true});out.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+  out.querySelector('.cx-sh').addEventListener('click',function(){
+    var b=this,u=location.href.split('#')[0];
+    if(navigator.share)navigator.share({title:'국민연금 수령 시기 계산기',url:u}).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent='주소를 복사했습니다. 카톡에 붙여넣으세요.'});
+  });
+});
+})();
+</script>
+</div>
+<nav aria-label="다른 계산기"><a href="cartax.html">2027년 자동차세 연납 계산기</a><a href="yearend.html">연말정산 환급액 계산기</a><a href="eitc.html">근로장려금 계산기</a><a href="severance.html">퇴직금 계산기</a><a href="https://calc5060.wordpress.com/">설명 글 보기</a></nav>
+</main></body>
+</html>
