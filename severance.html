@@ -21,6 +21,8 @@ nav a{display:block;padding:13px 0}
 .ls a{display:block;border:2px solid #d5dfd8;border-radius:10px;padding:16px;margin:0 0 12px;text-decoration:none;color:#1b211d;font-size:17px;line-height:1.5}
 .ls a:hover,.ls a:focus-visible{border-color:#14532d}
 .ls b{display:block;font-size:20px;color:#14532d}
+.pg-sh{display:block;width:100%;min-height:56px;margin:24px 0 0;border:2px solid #14532d;border-radius:10px;background:#fff;color:#14532d;font:700 19px/1.4 inherit;font-family:inherit;cursor:pointer}
+.cx-said{font-size:18px;line-height:1.5;margin:12px 0 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body><main class="pg">
@@ -143,17 +145,34 @@ f.addEventListener('submit',function(ev){
     x+='<p>퇴직금은 퇴직한 날부터 <b>14일 안에</b> 받아야 합니다. 못 받았다면 고용노동부 1350에 물어보세요.</p>';
   }
   x+='<small>예상 금액입니다. 일주일에 15시간 이상, 1년 이상 일한 근로자 기준입니다. 통상임금이 평균임금보다 많으면 퇴직금이 더 늘어납니다. 확정기여형(DC) 퇴직연금은 쌓인 돈에 따라 다릅니다. 육아휴직 등 빼야 할 기간과 임원 퇴직금은 넣지 않았습니다. 정확한 금액은 회사와 고용노동부 퇴직금 계산기에서 확인하세요.</small>';
-  out.innerHTML=x+'<button type="button" class="cx-sh">가족에게 계산기 보내기</button>';
+  out.innerHTML=x+'<button type="button" class="cx-sh">카톡·문자로 보내기</button>';
   out.hidden=false;out.focus({preventScroll:true});out.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
   out.querySelector('.cx-sh').addEventListener('click',function(){
     var b=this,u=location.href.split('#')[0];
-    if(navigator.share)navigator.share({title:'퇴직금 계산기',url:u}).catch(function(){});
-    else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent='주소를 복사했습니다. 카톡에 붙여넣으세요.'});
+    function say(t){b.nextElementSibling&&b.nextElementSibling.className==='cx-said'&&b.nextElementSibling.remove();var s=document.createElement('p');s.className='cx-said';s.textContent=t;b.after(s)}
+    function copy(){
+      var t=document.createElement('textarea'),ok=false;t.value=u;t.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,9999);
+      try{ok=document.execCommand('copy')}catch(e){}
+      t.remove();say(ok?'주소를 복사했습니다. 카톡 대화창을 열고 붙여넣으세요.':'이 주소를 길게 눌러 복사하세요: '+u);
+    }
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'퇴직금 계산기',url:u}).catch(function(e){if(e.name!=='AbortError')copy()});
+    else copy();
   });
 });
 })();
 </script>
 </div>
+<button type="button" class="pg-sh">카톡·문자로 보내기</button>
+<script>document.querySelector(".pg-sh").addEventListener("click",function(){var b=this,u=location.href.split('#')[0];
+    function say(t){b.nextElementSibling&&b.nextElementSibling.className==='cx-said'&&b.nextElementSibling.remove();var s=document.createElement('p');s.className='cx-said';s.textContent=t;b.after(s)}
+    function copy(){
+      var t=document.createElement('textarea'),ok=false;t.value=u;t.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,9999);
+      try{ok=document.execCommand('copy')}catch(e){}
+      t.remove();say(ok?'주소를 복사했습니다. 카톡 대화창을 열고 붙여넣으세요.':'이 주소를 길게 눌러 복사하세요: '+u);
+    }
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:document.title,url:u}).catch(function(e){if(e.name!=='AbortError')copy()});
+    else copy();
+  });</script>
 <nav aria-label="다른 계산기"><a href="cartax.html">2027년 자동차세 연납 계산기</a><a href="yearend.html">연말정산 환급액 계산기</a><a href="eitc.html">근로장려금 계산기</a><a href="pension.html">국민연금 수령 시기 계산기</a><a href="https://calc5060.wordpress.com/">설명 글 보기</a></nav>
 </main></body>
 </html>
